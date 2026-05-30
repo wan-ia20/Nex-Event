@@ -387,3 +387,55 @@ function runScrollAnimations() {
     document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
   });
 }
+
+// ---- SPA PAGE ROUTER WITH FULL STATE ISOLATION ----
+function showPage(pageId) {
+  // 1. Target all layout containers and drop visibility tokens instantly
+  const allPages = document.querySelectorAll('.page');
+  allPages.forEach(p => {
+    p.classList.remove('active');
+  });
+
+  // 2. Locate the specific target page layout block element
+  const activePage = document.getElementById('page-' + pageId);
+  if (activePage) {
+    // Force browser hardware rendering alignment before sliding in
+    activePage.classList.add('active');
+    
+    // Smooth scroll straight back to the crown point of the banner view
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // 3. Coordinate navigation menu link highlighter rings
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === pageId);
+  });
+
+  // 4. Dynamic Page Data Init Isolation Hooks
+  if (pageId === 'home') {
+    renderHomeFeaturedEvents();
+    setTimeout(animateHeroNumbers, 250);
+  }
+  if (pageId === 'events') {
+    // Clear passive parameters to avoid residual state bleed when jumping pages
+    const searchField = document.getElementById('eventsSearch');
+    if (searchField) searchField.value = ''; 
+    currentCategoryFilter = 'All';
+    
+    // Synchronize filter button UI states
+    document.querySelectorAll('#filterTabs .filter-tab').forEach((tab, index) => {
+      tab.classList.toggle('active', index === 0);
+    });
+    
+    renderAllEventsGrid();
+  }
+  if (pageId === 'services') {
+    renderAllServicesGrid();
+  }
+  if (pageId === 'gallery') {
+    renderGalleryGrid('All');
+  }
+
+  // 5. Always secure the mobile overlay curtain
+  closeMenu();
+}
